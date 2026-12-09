@@ -6,12 +6,14 @@
   --card-high: #212a55;
   --line: #2a3566;
   --cell-off: #26305e;
-  --cell-on: #ffc93c;
-  --glow: #fff3b0;
+  --cell-on: #ffb347;
+  --glow: #fff4d6;
   --text: #e8ebfa;
   --dim: #a9b1da;
-  --accent: #ffd54f;
+  --accent: #ffb347;
   --teal: #4dd0e1;
+  --lamp-gold: #ffd479;
+  --lamp-ember: #ff8a3d;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -22,11 +24,9 @@ body {
 }
 a { color: var(--teal); }
 a:hover { color: #fff; }
-
 /* ссылка «ElarionArts» на страницу студии */
 a.studio-link { color: inherit; text-decoration: none; }
 a.studio-link:hover, a.studio-link:focus-visible { color: #fff; }
-
 /* переключатель языка RU | EN */
 .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
 .lang button {
