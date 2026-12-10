@@ -44,12 +44,19 @@ h1 { font-size: 52px; line-height: 1.05; margin: 22px 0 10px; color: var(--accen
 .tagline { font-size: 22px; color: #fff; margin: 0 0 10px; }
 .lead { color: var(--dim); margin: 0 0 28px; max-width: 520px; }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+/* шрифты и паддинги прежние; обе кнопки не сжимаются и не переносят текст,
+   содержимое по центру; одинаковый целочисленный бокс задаёт скрипт */
 .btn {
-  display: inline-flex; align-items: center; gap: 10px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  flex: none; white-space: nowrap;
   padding: 14px 22px; border-radius: 16px; text-decoration: none;
   font-weight: 700; font-size: 17px; transition: transform .15s, box-shadow .15s;
 }
+/* защита от переполнения на очень узких экранах: обе кнопки клампятся одинаково */
+.buttons .btn { max-width: 100%; }
+/* прозрачная рамка той же толщины, что у ghost: боксы совпадают по высоте */
 .btn-main {
+  border: 1px solid transparent;
   background: linear-gradient(135deg, var(--lamp-gold), var(--lamp-ember));
   color: #2b1d00; box-shadow: 0 6px 24px rgba(255, 138, 61, .25);
 }

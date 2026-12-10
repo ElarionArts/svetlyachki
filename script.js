@@ -96,6 +96,7 @@ function applyLanguage(next, remember) {
   if (window.updateShots) window.updateShots();
   if (remember) { try { localStorage.setItem('lang', lang); } catch (e) {} }
   queueAlignDemo();
+  queueButtonSync();
 }
 document.querySelectorAll('.lang button').forEach(function (b) {
   b.addEventListener('click', function () { applyLanguage(b.dataset.lang, true); });
@@ -113,6 +114,35 @@ document.querySelectorAll('.lang button').forEach(function (b) {
     sky.appendChild(s);
   }
 })();
+// Боксы кнопок: шрифты не трогаем. Обе кнопки получают ОДИНАКОВЫЙ целочисленный
+// размер = округление ВВЕРХ максимума из их естественных боксов
+// (ru: 236.85×57.2 → 237×58 у обеих; en считается так же по своим измерениям).
+var btnRaf = 0;
+function syncButtonSizes() {
+  document.querySelectorAll('.buttons').forEach(function (box) {
+    var main = box.querySelector('.btn-main');
+    var ghost = box.querySelector('.btn-ghost');
+    if (!main || !ghost) return;
+    main.style.width = '';
+    main.style.height = '';
+    ghost.style.width = '';
+    ghost.style.height = '';
+    var m = main.getBoundingClientRect();
+    var g = ghost.getBoundingClientRect();
+    var w = Math.ceil(Math.max(m.width, g.width));
+    var h = Math.ceil(Math.max(m.height, g.height));
+    main.style.width = w + 'px';
+    main.style.height = h + 'px';
+    ghost.style.width = w + 'px';
+    ghost.style.height = h + 'px';
+  });
+}
+function queueButtonSync() {
+  if (btnRaf) return;
+  btnRaf = requestAnimationFrame(function () { btnRaf = 0; syncButtonSizes(); });
+}
+window.addEventListener('resize', queueButtonSync);
+window.addEventListener('load', queueButtonSync);
 // Вертикаль демо: середина карточки — на середине отрезка
 // «верх иконки → низ кнопок скачивания». Пересчёт при resize, смене языка и загрузке иконки.
 var alignRaf = 0;
@@ -277,6 +307,7 @@ window.updateShots = function () {
 })();
 applyLanguage(pickLanguage(), false);
 queueAlignDemo();
+queueButtonSync();
 // При открытии с диска папка не открывает index.html сама: дописываем его к ссылкам;
 // студия локально лежит в sibling-папке elarionarts.github.io, на Pages — в корне домена
 if (location.protocol === 'file:') {
