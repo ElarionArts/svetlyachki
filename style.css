@@ -54,9 +54,10 @@ h1 { font-size: 52px; line-height: 1.05; margin: 22px 0 10px; color: var(--accen
 }
 /* защита от переполнения на очень узких экранах: обе кнопки клампятся одинаково */
 .buttons .btn { max-width: 100%; }
-/* прозрачная рамка той же толщины, что у ghost: боксы совпадают по высоте */
+/* без рамки: градиент не просвечивает через transparent-border и не даёт
+   цветных вертикальных полос по краям; равенство боксов обеспечивает скрипт */
 .btn-main {
-  border: 1px solid transparent;
+  border: 0;
   background: linear-gradient(135deg, var(--lamp-gold), var(--lamp-ember));
   color: #2b1d00; box-shadow: 0 6px 24px rgba(255, 138, 61, .25);
 }
