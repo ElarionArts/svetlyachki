@@ -69,55 +69,108 @@ var I18N = {
 var lang = 'ru';
 function t(key) { return (I18N[lang] && I18N[lang][key]) || I18N.ru[key] || ''; }
 function pickLanguage() {
-  // 1) ?lang=en в адресе  2) выбор, сохранённый раньше  3) язык браузера
+  // 1) ?lang= в адресе  2) сохранённый выбор  3) #ru/#en в адресе  4) язык браузера
   var fromUrl = new URLSearchParams(location.search).get('lang');
   if (fromUrl && I18N[fromUrl]) return fromUrl;
   try { var saved = localStorage.getItem('lang'); if (saved && I18N[saved]) return saved; } catch (e) {}
+  var fromHash = (location.hash || '').replace('#', '');
+  if (fromHash && I18N[fromHash]) return fromHash;
   var nav = (navigator.language || 'ru').toLowerCase();
   return nav.indexOf('ru') === 0 ? 'ru' : 'en';
 }
-function applyLanguage(next, remember) {
-  lang = next;
-  document.documentElement.lang = lang;
-  document.title = t('title');
-  document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.dataset.i18n); });
-  document.querySelectorAll('[data-i18n-alt]').forEach(function (el) { el.alt = t(el.dataset.i18nAlt); });
-  document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
-    var key = el.dataset.i18nAria;
-    var m = key.match(/^shotOpen(\d)$/);
-    el.setAttribute('aria-label', m ? t('shotOpen') + t('shot' + m[1]) : t(key));
-  });
-  document.getElementById('privacy-link').setAttribute('href', t('privacyHref'));
-  document.getElementById('terms-link').setAttribute('href', t('termsHref'));
-  document.querySelectorAll('.lang button').forEach(function (b) {
-    b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
-  });
-  if (window.renderBoard) window.renderBoard();
-  if (window.updateShots) window.updateShots();
-  if (remember) { try { localStorage.setItem('lang', lang); } catch (e) {} }
-  queueAlignDemo();
-  queueButtonSync();
+// Язык переживает перезагрузку: на Pages — ?lang= через replaceState,
+// локально (file://) — #ru/#en, т.к. replaceState там недоступен.
+function persistLang(l) {
+  try { localStorage.setItem('lang', l); } catch (e) {}
+  try { history.replaceState(null, '', location.pathname + '?lang=' + l); return; } catch (e) {}
+  try { location.hash = l; } catch (e) {}
 }
-document.querySelectorAll('.lang button').forEach(function (b) {
-  b.addEventListener('click', function () { applyLanguage(b.dataset.lang, true); });
-});
-// Огоньки на фоне
+
+// ===== Состояние иконки =====
+// icon-ok — фото загружено: картинка видна, подсветка включена.
+// icon-missing — фото нет: слот и подсветка убраны, бренд влево, блок текста по центру демо.
+// Учитываем случай, когда ошибка произошла ДО запуска скрипта (img.complete && naturalWidth === 0).
 (function () {
-  var sky = document.getElementById('sky');
-  for (var i = 0; i < 40; i++) {
-    var s = document.createElement('i');
-    s.style.left = (Math.random() * 100) + '%';
-    s.style.top = (Math.random() * 100) + '%';
-    s.style.animationDelay = (Math.random() * 4) + 's';
-    var size = Math.random() < 0.3 ? 4 : 2;
-    s.style.width = s.style.height = size + 'px';
-    sky.appendChild(s);
+  var root = document.documentElement;
+  var hero = document.querySelector('.hero-icon');
+  var brand = document.querySelector('.brand img');
+  if (!hero) { root.classList.add('icon-missing'); return; }
+  var settled = false, tryingAlt = false;
+  function ok(src) {
+    if (settled) return;
+    settled = true;
+    if (src) { hero.src = src; if (brand) brand.src = src; }
+    root.classList.remove('icon-missing');
+    root.classList.add('icon-ok');
+    queueLayout();
   }
+  function fail() {
+    if (settled) return;
+    settled = true;
+    root.classList.remove('icon-ok');
+    root.classList.add('icon-missing');
+    queueLayout();
+  }
+  function tryAlt() {
+    if (settled || tryingAlt) return;
+    tryingAlt = true;
+    var alt = new Image();
+    alt.onload = function () { ok('assets/icon.png'); };
+    alt.onerror = fail;
+    alt.src = 'assets/icon.png';
+  }
+  if (hero.complete) {
+    if (hero.naturalWidth > 0) ok(); else tryAlt();
+    return;
+  }
+  hero.addEventListener('load', function () { ok(); });
+  hero.addEventListener('error', tryAlt);
+  if (root.dataset.iconFailed) tryAlt();
 })();
-// Боксы кнопок: шрифты не трогаем. Обе кнопки получают ОДИНАКОВЫЙ целочисленный
-// размер = округление ВВЕРХ максимума из их естественных боксов
-// (ru: 236.85×57.2 → 237×58 у обеих; en считается так же по своим измерениям).
-var btnRaf = 0;
+
+// Язык переносится между сайтами и локально, и на Pages: ?lang=<текущий> в ссылках.
+function syncLinks() {
+  var isFile = location.protocol === 'file:';
+  document.querySelectorAll('a[href]').forEach(function (a) {
+    var raw = a.getAttribute('href');
+    if (!raw || /^[a-z]+:/i.test(raw) || raw.charAt(0) === '#') return;
+    if (/privacy-policy\.html|terms\.html/.test(raw)) return; // язык там в #ru / #en
+    var hash = '';
+    var hi = raw.indexOf('#');
+    if (hi >= 0) { hash = raw.slice(hi); raw = raw.slice(0, hi); }
+    var base = raw.split('?')[0];
+    if (isFile && (base === '../' || base.indexOf('../') === 0) && base.indexOf('elarionarts.github.io/') === -1) {
+      base = '../elarionarts.github.io/' + base.slice(3);
+    }
+    if (base.charAt(base.length - 1) === '/') base += 'index.html';
+    var studio = base.indexOf('elarionarts.github.io/') !== -1 || base === '../index.html';
+    var game = /(^|\/)index\.html$/.test(base) && !studio;
+    a.setAttribute('href', (studio || game) ? base + '?lang=' + lang + hash : base + hash);
+  });
+}
+
+// ===== Геометрия демо: сторона поля, боксы кнопок, вертикаль карточки =====
+var BOARD_MAX = 270, BOARD_GAP = 10;
+var lastSide = 0, lastMargin = null;
+
+function syncBoardSize() {
+  var board = document.getElementById('board');
+  if (!board) return;
+  var demo = board.closest('.demo');
+  if (!demo) return;
+  var cs = getComputedStyle(demo);
+  var avail = demo.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  if (!(avail > 0)) return;
+  var side = Math.floor(Math.min(BOARD_MAX, avail));
+  var cell = Math.floor((side - 2 * BOARD_GAP) / 3);
+  if (cell < 1) cell = 1;
+  side = cell * 3 + 2 * BOARD_GAP;
+  if (side === lastSide && board.style.height === side + 'px') return;
+  lastSide = side;
+  board.style.width = side + 'px';
+  board.style.height = side + 'px';
+}
+
 function syncButtonSizes() {
   document.querySelectorAll('.buttons').forEach(function (box) {
     var main = box.querySelector('.btn-main');
@@ -137,40 +190,103 @@ function syncButtonSizes() {
     ghost.style.height = h + 'px';
   });
 }
-function queueButtonSync() {
-  if (btnRaf) return;
-  btnRaf = requestAnimationFrame(function () { btnRaf = 0; syncButtonSizes(); });
-}
-window.addEventListener('resize', queueButtonSync);
-window.addEventListener('load', queueButtonSync);
-// Вертикаль демо: середина карточки — на середине отрезка
-// «верх иконки → низ кнопок скачивания». Пересчёт при resize, смене языка и загрузке иконки.
-var alignRaf = 0;
+
+// С фото: середина карточки — на середине отрезка «верх иконки → низ кнопок».
+// Без фото: вертикаль отдаётся CSS (align-items:center), сдвиг не нужен.
 function alignDemo() {
   var hero = document.querySelector('.hero');
   if (!hero) return;
   var icon = hero.querySelector('.hero-icon');
   var btns = hero.querySelector('.buttons');
   var demo = hero.querySelector('.demo');
-  if (!icon || !btns || !demo) return;
-  if (!window.matchMedia('(min-width: 861px)').matches) { demo.style.marginTop = '0px'; return; }
+  if (!btns || !demo) return;
+  var noIcon = !icon || icon.offsetWidth === 0 || document.documentElement.classList.contains('icon-missing');
+  if (noIcon || !window.matchMedia('(min-width: 861px)').matches) {
+    if (lastMargin !== 0) { demo.style.marginTop = '0px'; lastMargin = 0; }
+    return;
+  }
   demo.style.marginTop = '0px';
   var iTop = icon.getBoundingClientRect().top;
   var bBottom = btns.getBoundingClientRect().bottom;
   var d = demo.getBoundingClientRect();
-  var delta = (iTop + bBottom) / 2 - (d.top + d.height / 2);
-  demo.style.marginTop = Math.round(delta) + 'px';
+  var delta = Math.round((iTop + bBottom) / 2 - (d.top + d.height / 2));
+  lastMargin = delta;
+  demo.style.marginTop = delta + 'px';
 }
-function queueAlignDemo() {
-  if (alignRaf) return;
-  alignRaf = requestAnimationFrame(function () { alignRaf = 0; alignDemo(); });
+
+var layoutRaf = 0;
+function runLayout() {
+  syncBoardSize();
+  syncButtonSizes();
+  alignDemo();
 }
-window.addEventListener('resize', queueAlignDemo);
-window.addEventListener('load', queueAlignDemo);
+function queueLayout() {
+  if (layoutRaf) return;
+  layoutRaf = requestAnimationFrame(function () { layoutRaf = 0; runLayout(); });
+}
+function queueAlignDemo() { queueLayout(); }
+function queueButtonSync() { queueLayout(); }
+
+window.addEventListener('resize', queueLayout);
+window.addEventListener('orientationchange', queueLayout);
+window.addEventListener('load', queueLayout);
+if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+  document.fonts.ready.then(queueLayout).catch(function () {});
+}
 (function () {
-  var icon = document.querySelector('.hero-icon');
-  if (icon) icon.addEventListener('load', queueAlignDemo);
+  if (!('ResizeObserver' in window)) return;
+  var ro = new ResizeObserver(function () { queueLayout(); });
+  ['.demo', '.hero > div', '#status'].forEach(function (sel) {
+    var el = document.querySelector(sel);
+    if (el) ro.observe(el);
+  });
 })();
+
+function applyLanguage(next, remember) {
+  lang = next;
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-alt]').forEach(function (el) { el.alt = t(el.dataset.i18nAlt); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+    var key = el.dataset.i18nAria;
+    var m = key.match(/^shotOpen(\d)$/);
+    el.setAttribute('aria-label', m ? t('shotOpen') + t('shot' + m[1]) : t(key));
+  });
+  document.getElementById('privacy-link').setAttribute('href', t('privacyHref'));
+  document.getElementById('terms-link').setAttribute('href', t('termsHref'));
+  document.querySelectorAll('.lang button').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  });
+  if (window.renderBoard) window.renderBoard();
+  if (window.updateShots) window.updateShots();
+  if (remember) persistLang(lang);
+  syncLinks();
+  // смена языка меняет длину подписей и статуса → пересчёт поля и карточки
+  lastSide = 0; lastMargin = null;
+  queueLayout();
+  requestAnimationFrame(queueLayout);
+}
+document.querySelectorAll('.lang button').forEach(function (b) {
+  b.addEventListener('click', function () { applyLanguage(b.dataset.lang, true); });
+});
+
+// Огоньки на фоне
+(function () {
+  var sky = document.getElementById('sky');
+  var frag = document.createDocumentFragment();
+  for (var i = 0; i < 40; i++) {
+    var s = document.createElement('i');
+    s.style.left = (Math.random() * 100) + '%';
+    s.style.top = (Math.random() * 100) + '%';
+    s.style.animationDelay = (Math.random() * 4) + 's';
+    var size = Math.random() < 0.3 ? 4 : 2;
+    s.style.width = s.style.height = size + 'px';
+    frag.appendChild(s);
+  }
+  sky.appendChild(frag);
+})();
+
 // Скриншоты на нужном языке.
 // Русские: screenshots/ru/shot-1.png … shot-6.png, английские: screenshots/en/shot-1.png … shot-6.png.
 // Если английского файла нет — показывается русский; если нет и его — скриншот скрывается.
@@ -184,6 +300,7 @@ window.updateShots = function () {
     var anyVisible = Array.prototype.some.call(figs, function (f) { return !f.hidden; });
     box.hidden = !anyVisible;
     empty.hidden = anyVisible;
+    queueLayout();
   }
   figs.forEach(function (f) {
     var img = f.querySelector('img');
@@ -196,7 +313,6 @@ window.updateShots = function () {
       f.hidden = true; done();
     };
     if (img.getAttribute('src') === wanted && img.complete) {
-      // Картинка уже загружена (или уже не загрузилась) — результат известен сразу.
       f.hidden = img.naturalWidth === 0;
       done();
     } else {
@@ -204,6 +320,7 @@ window.updateShots = function () {
     }
   });
 };
+
 // Просмотр скриншотов во весь экран
 (function () {
   var viewer = document.getElementById('viewer');
@@ -218,8 +335,13 @@ window.updateShots = function () {
     big.alt = imgs[index].alt;
     viewer.hidden = false;
     document.body.style.overflow = 'hidden';
+    queueLayout();
   }
-  function close() { viewer.hidden = true; document.body.style.overflow = ''; }
+  function close() {
+    viewer.hidden = true;
+    document.body.style.overflow = '';
+    queueLayout();
+  }
   document.getElementById('shots').addEventListener('click', function (e) {
     var btn = e.target.closest('button');
     if (btn) show(list().indexOf(btn.querySelector('img')));
@@ -244,6 +366,7 @@ window.updateShots = function () {
     x0 = null;
   });
 })();
+
 // Мини-игра 3×3
 (function () {
   var boardEl = document.getElementById('board');
@@ -276,6 +399,7 @@ window.updateShots = function () {
     statusEl.textContent = '';
     statusEl.classList.remove('win');
     render();
+    queueLayout();
   }
   for (var i = 0; i < N * N; i++) {
     (function (k) {
@@ -292,6 +416,7 @@ window.updateShots = function () {
         if (lit.every(Boolean)) {
           statusEl.textContent = t('win');
           statusEl.classList.add('win');
+          queueLayout();
         }
       });
       cells.push(b);
@@ -305,18 +430,6 @@ window.updateShots = function () {
   };
   newGame();
 })();
+
 applyLanguage(pickLanguage(), false);
-queueAlignDemo();
-queueButtonSync();
-// При открытии с диска папка не открывает index.html сама: дописываем его к ссылкам;
-// студия локально лежит в sibling-папке elarionarts.github.io, на Pages — в корне домена
-if (location.protocol === 'file:') {
-  document.querySelectorAll('a[href]').forEach(function (a) {
-    var h = a.getAttribute('href');
-    if (/^[a-z]+:/i.test(h) || h.charAt(0) === '#') return;
-    var target = h;
-    if (h === '../' || h.indexOf('../') === 0) target = '../elarionarts.github.io/' + h.slice(3);
-    if (target.charAt(target.length - 1) === '/') target += 'index.html';
-    if (target !== h) a.setAttribute('href', target);
-  });
-}
+queueLayout();

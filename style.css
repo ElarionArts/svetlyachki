@@ -1,5 +1,17 @@
 /* Светлячки: головоломка — стили главной страницы (общие — в base.css) */
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lamp-ember) var(--night);
+}
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--night); }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--lamp-gold), var(--lamp-ember));
+  border-radius: 999px; border: 3px solid var(--night);
+}
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, var(--glow), var(--lamp-gold)); }
+::-webkit-scrollbar-corner { background: var(--night); }
 body {
   background: radial-gradient(1200px 600px at 70% -10%, #26306b 0%, transparent 60%),
     linear-gradient(180deg, var(--night-top), var(--night) 520px), var(--night);
@@ -20,6 +32,9 @@ main, header, footer { position: relative; z-index: 1; }
 header .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 20px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--dim); text-decoration: none; font-size: 15px; }
 .brand svg, .brand img { width: 32px; height: 32px; border-radius: 8px; display: block; }
+/* иконка в шапке показывается только когда файл реально загружен */
+.brand img { visibility: hidden; }
+html.icon-ok .brand img { visibility: visible; }
 .brand b { color: var(--text); font-weight: 600; }
 .brand a { color: inherit; text-decoration: none; }
 .brand-game { display: flex; align-items: center; gap: 10px; }
@@ -35,9 +50,15 @@ header nav a:hover { color: #fff; }
   display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: start;
   padding: 56px 20px 40px;
 }
-/* иконка над заголовком: 260×260 на любом разрешении */
+.hero > div { min-width: 0; }
+/* иконка над заголовком: 260×260 на любом разрешении.
+   Место зарезервировано, картинка и подсветка включаются только после загрузки. */
 .hero-icon {
   width: 260px; height: 260px; border-radius: 58px; display: block; flex: none;
+  visibility: hidden; box-shadow: none;
+}
+html.icon-ok .hero-icon {
+  visibility: visible;
   box-shadow: 0 18px 56px rgba(0, 0, 0, .5), 0 12px 44px rgba(255, 179, 71, .22);
 }
 h1 { font-size: 52px; line-height: 1.05; margin: 22px 0 10px; color: var(--accent); letter-spacing: .5px; }
@@ -52,10 +73,8 @@ h1 { font-size: 52px; line-height: 1.05; margin: 22px 0 10px; color: var(--accen
   padding: 14px 22px; border-radius: 16px; text-decoration: none;
   font-weight: 700; font-size: 17px; transition: transform .15s, box-shadow .15s;
 }
-/* защита от переполнения на очень узких экранах: обе кнопки клампятся одинаково */
 .buttons .btn { max-width: 100%; }
-/* без рамки: градиент не просвечивает через transparent-border и не даёт
-   цветных вертикальных полос по краям; равенство боксов обеспечивает скрипт */
+/* без рамки: градиент не просвечивает по краям цветными полосами */
 .btn-main {
   border: 0;
   background: linear-gradient(135deg, var(--lamp-gold), var(--lamp-ember));
@@ -69,13 +88,19 @@ h1 { font-size: 52px; line-height: 1.05; margin: 22px 0 10px; color: var(--accen
 /* мини-игра: правая кромка по линии сетки секций, вертикаль — скриптом */
 .demo {
   background: var(--card); border: 1px solid var(--line); border-radius: 28px;
-  padding: 26px; text-align: center; max-width: 380px; justify-self: end; width: 100%;
+  padding: 26px; text-align: center; max-width: 380px; min-width: 0;
+  justify-self: end; width: 100%;
 }
 .demo h2 { margin: 0 0 4px; font-size: 20px; color: #fff; }
 .demo p { margin: 0 0 18px; color: var(--dim); font-size: 15px; }
-.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; aspect-ratio: 1; max-width: 270px; margin: 0 auto; }
+/* поле всегда квадратное: ряды заданы явно, сторону в px пересчитывает скрипт */
+.board {
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+  gap: 10px; width: 270px; max-width: 100%; aspect-ratio: 1; margin: 0 auto;
+}
 .board button {
   border: 0; border-radius: 22%; background: var(--cell-off); cursor: pointer;
+  min-width: 0; min-height: 0; padding: 0;
   transition: background .25s, transform .2s, box-shadow .25s; transform: scale(.94);
   -webkit-tap-highlight-color: transparent;
 }
@@ -85,7 +110,7 @@ h1 { font-size: 52px; line-height: 1.05; margin: 22px 0 10px; color: var(--accen
 }
 .board button:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
 .board button.flash { box-shadow: inset 0 0 0 3px rgba(255, 244, 214, .85); }
-.status { min-height: 26px; margin-top: 16px; font-weight: 600; color: #fff; }
+.status { min-height: 26px; margin-top: 16px; font-weight: 600; color: #fff; overflow-wrap: break-word; }
 .status.win { color: var(--accent); }
 .reset {
   margin-top: 8px; background: none; border: 1px solid var(--line); color: var(--dim);
@@ -111,6 +136,7 @@ h2.title { font-size: 32px; margin: 0 0 8px; color: #fff; }
   display: grid; grid-template-columns: repeat(3, minmax(0, 270px));
   gap: 24px; justify-content: center;
 }
+.shots[hidden] { display: none; }
 .shots figure { margin: 0; }
 .shots figure[hidden] { display: none; }
 .shots button {
@@ -150,7 +176,7 @@ h2.title { font-size: 32px; margin: 0 0 8px; color: #fff; }
   background: var(--accent); color: #2b1d00; margin-bottom: 12px;
 }
 .rule p { margin: 0; color: var(--text); font-size: 16px; }
-/* призыв */
+/* призыв: кнопки всегда по центру, состояние иконки на них не влияет */
 .cta {
   text-align: center; background: var(--card); border: 1px solid var(--line);
   border-radius: 28px; padding: 40px 24px;
@@ -162,6 +188,21 @@ footer a { color: var(--dim); }
 footer .foot-links { display: flex; flex-wrap: wrap; gap: 6px 24px; }
 footer .foot-links a { white-space: nowrap; }
 footer .copy a { text-decoration: none; }
+
+/* ===== НЕТ ФОТО (html.icon-missing) =====
+   Правила ограничены шапкой и первым экраном: нижний блок .cta не затрагивается.
+   1) бренд «Светлячки · ElarionArts» уходит к левому краю;
+   2) слот иконки и её подсветка убраны;
+   3) блок «крупное название + текст + кнопки» поднят и стоит по середине высоты демо. */
+html.icon-missing header .wrap { padding-left: 0; }
+html.icon-missing .brand img { display: none; }
+html.icon-missing .hero-icon { display: none; }
+html.icon-missing .hero { align-items: center; }
+html.icon-missing .hero h1 { margin-top: 0; }
+html.icon-missing .hero > div:first-child { text-align: left; }
+html.icon-missing .hero .lead { margin-left: 0; margin-right: 0; }
+html.icon-missing .hero .buttons { justify-content: flex-start; }
+
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; gap: 36px; padding-top: 36px; text-align: center; }
   .hero-icon { margin: 0 auto; }
@@ -174,6 +215,10 @@ footer .copy a { text-decoration: none; }
   .lang { margin-left: 0; }
   .shots { grid-template-columns: repeat(2, minmax(0, 260px)); gap: 16px; }
   footer .wrap { flex-direction: column; gap: 14px; }
+  /* нет фото и на мобильном: только первый экран влево, .cta остаётся по центру */
+  html.icon-missing .hero > div:first-child { text-align: left; }
+  html.icon-missing .hero .lead { margin-left: 0; margin-right: 0; }
+  html.icon-missing .hero .buttons { justify-content: flex-start; }
 }
 @media (max-width: 340px) {
   .shots { grid-template-columns: minmax(0, 280px); }

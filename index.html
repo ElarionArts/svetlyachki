@@ -10,7 +10,9 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://elarionarts.github.io/svetlyachki/icon-512.png">
 <meta name="theme-color" content="#0b1026">
+<link rel="canonical" href="https://elarionarts.github.io/svetlyachki/">
 <link rel="icon" type="image/png" href="icon-512.png">
+<link rel="preload" as="image" href="icon-512.png" fetchpriority="high">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -24,6 +26,8 @@
   Скриншоты: screenshots/ru/shot-1.png … shot-6.png (русские) и screenshots/en/shot-1.png … shot-6.png (английские).
   Если английского скриншота нет, показывается русский; каких файлов нет совсем — те не показываются.
   Иконка: icon-512.png в эту же папку — шапка, первый экран и favicon браузера.
+  Нет иконки (html.icon-missing): подсветки нет, слот убран, бренд «Светлячки · ElarionArts»
+  прижат к левому краю, а блок «название + текст + кнопки» поднят и центрирован по высоте демо.
 -->
 
 <header>
@@ -54,7 +58,9 @@
 
   <div class="wrap hero">
     <div>
-      <img class="hero-icon" src="icon-512.png" width="260" height="260" alt="" data-i18n-alt="iconAlt">
+      <img class="hero-icon" src="icon-512.png" width="260" height="260" alt="" data-i18n-alt="iconAlt" decoding="async" fetchpriority="high"
+           onload="document.documentElement.classList.add('icon-ok')"
+           onerror="document.documentElement.dataset.iconFailed='1'">
       <h1 data-i18n="name">Светлячки</h1>
       <p class="tagline" data-i18n="tagline">Зажгите всех светлячков</p>
       <p class="lead" data-i18n="lead">Спокойная логическая игра для Android. Нажатие переключает клетку и её соседей — звучит просто, но каждый ход меняет сразу несколько огоньков.</p>
