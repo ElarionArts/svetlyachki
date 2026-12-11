@@ -7,7 +7,7 @@ var I18N = {
     navAbout: 'Об игре', navShots: 'Скриншоты', navRules: 'Как играть',
     tagline: 'Зажгите всех светлячков',
     lead: 'Спокойная логическая игра для Android. Нажатие переключает клетку и её соседей — звучит просто, но каждый ход меняет сразу несколько огоньков.',
-    download: 'Скачать в RuStore', soonGP: 'Скоро в Google Play',
+    download: 'Скачать в RuStore', googlePlay: 'Скачать в Google Play',
     meta: 'Бесплатно · Android 7.0 и новее · без регистрации',
     demoTitle: 'Попробуйте прямо здесь', demoText: 'Нажмите на клетку, чтобы зажечь всех светлячков',
     boardLabel: 'Поле 3 на 3', newBoard: 'Новое поле',
@@ -21,7 +21,7 @@ var I18N = {
     f5t: 'Без интернета', f5d: 'Играйте в метро, в самолёте или на даче — сеть не нужна.',
     f6t: 'Спокойный дизайн', f6d: 'Тёмная ночная тема, мягкое свечение и никакой спешки.',
     shotsTitle: 'Скриншоты', shotsSub: 'Как выглядит игра на телефоне.', shotsEmpty: 'Скриншоты скоро появятся.',
-    shot1: 'Игровое поле 5 на 5', shot2: 'Уровень пройден на три звезды', shot3: 'Подсказка на поле',
+    shot1: 'Подсказка на поле', shot2: 'Игровое поле 5 на 5', shot3: 'Уровень пройден на три звезды',
     shot4: 'Сложное поле 7 на 7', shot5: 'Список уровней со звёздами', shot6: 'Главное меню',
     shotOpen: 'Открыть скриншот: ',
     rulesTitle: 'Как играть', rulesSub: 'Правила понятны за минуту.',
@@ -39,7 +39,7 @@ var I18N = {
     navAbout: 'About', navShots: 'Screenshots', navRules: 'How to play',
     tagline: 'Light up every firefly',
     lead: 'A calm logic game for Android. A tap switches a cell and its neighbours — sounds simple, but every move changes several lights at once.',
-    download: 'Get it on RuStore', soonGP: 'Coming soon to Google Play',
+    download: 'Get it on RuStore', googlePlay: 'Get it on Google Play',
     meta: 'Free · Android 7.0+ · no sign-up',
     demoTitle: 'Try it right here', demoText: 'Tap a cell to light up every firefly',
     boardLabel: '3 by 3 board', newBoard: 'New board',
@@ -53,7 +53,7 @@ var I18N = {
     f5t: 'Play offline', f5d: 'Play on the subway, on a plane or out of town — no network needed.',
     f6t: 'Calm design', f6d: 'A dark night theme, a soft glow and no rush.',
     shotsTitle: 'Screenshots', shotsSub: 'What the game looks like on a phone.', shotsEmpty: 'Screenshots coming soon.',
-    shot1: '5 by 5 game board', shot2: 'Level complete with three stars', shot3: 'A hint on the board',
+    shot1: 'A hint on the board', shot2: '5 by 5 game board', shot3: 'Level complete with three stars',
     shot4: 'A tricky 7 by 7 board', shot5: 'Level list with stars', shot6: 'Main menu',
     shotOpen: 'Open screenshot: ',
     rulesTitle: 'How to play', rulesSub: 'Learn the rules in a minute.',
@@ -89,7 +89,6 @@ function persistLang(l) {
 // ===== Состояние иконки =====
 // icon-ok — фото загружено: картинка видна, подсветка включена.
 // icon-missing — фото нет: слот и подсветка убраны, бренд влево, блок текста по центру демо.
-// Учитываем случай, когда ошибка произошла ДО запуска скрипта (img.complete && naturalWidth === 0).
 (function () {
   var root = document.documentElement;
   var hero = document.querySelector('.hero-icon');
@@ -129,6 +128,7 @@ function persistLang(l) {
 })();
 
 // Язык переносится между сайтами и локально, и на Pages: ?lang=<текущий> в ссылках.
+// Внешние ссылки (Google Play, RuStore, mailto) не трогаем.
 function syncLinks() {
   var isFile = location.protocol === 'file:';
   document.querySelectorAll('a[href]').forEach(function (a) {
@@ -171,23 +171,20 @@ function syncBoardSize() {
   board.style.height = side + 'px';
 }
 
+// Все кнопки в блоке получают одинаковый целочисленный бокс = ceil(max из естественных).
 function syncButtonSizes() {
   document.querySelectorAll('.buttons').forEach(function (box) {
-    var main = box.querySelector('.btn-main');
-    var ghost = box.querySelector('.btn-ghost');
-    if (!main || !ghost) return;
-    main.style.width = '';
-    main.style.height = '';
-    ghost.style.width = '';
-    ghost.style.height = '';
-    var m = main.getBoundingClientRect();
-    var g = ghost.getBoundingClientRect();
-    var w = Math.ceil(Math.max(m.width, g.width));
-    var h = Math.ceil(Math.max(m.height, g.height));
-    main.style.width = w + 'px';
-    main.style.height = h + 'px';
-    ghost.style.width = w + 'px';
-    ghost.style.height = h + 'px';
+    var btns = Array.prototype.slice.call(box.querySelectorAll('.btn'));
+    if (btns.length < 2) return;
+    btns.forEach(function (b) { b.style.width = ''; b.style.height = ''; });
+    var w = 0, h = 0;
+    btns.forEach(function (b) {
+      var r = b.getBoundingClientRect();
+      if (r.width > w) w = r.width;
+      if (r.height > h) h = r.height;
+    });
+    w = Math.ceil(w); h = Math.ceil(h);
+    btns.forEach(function (b) { b.style.width = w + 'px'; b.style.height = h + 'px'; });
   });
 }
 
@@ -288,8 +285,7 @@ document.querySelectorAll('.lang button').forEach(function (b) {
 })();
 
 // Скриншоты на нужном языке.
-// Русские: screenshots/ru/shot-1.png … shot-6.png, английские: screenshots/en/shot-1.png … shot-6.png.
-// Если английского файла нет — показывается русский; если нет и его — скриншот скрывается.
+// 1 — подсказка, 2 — поле 5×5, 3 — три звезды, 4 — поле 7×7, 5 — список уровней, 6 — меню.
 window.updateShots = function () {
   var box = document.getElementById('shots');
   var empty = document.getElementById('shots-empty');
@@ -356,7 +352,6 @@ window.updateShots = function () {
     if (e.key === 'ArrowLeft') show(index - 1);
     if (e.key === 'ArrowRight') show(index + 1);
   });
-  // Свайп влево-вправо на телефоне
   var x0 = null;
   viewer.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
   viewer.addEventListener('touchend', function (e) {
@@ -372,7 +367,6 @@ window.updateShots = function () {
   var boardEl = document.getElementById('board');
   var statusEl = document.getElementById('status');
   var N = 3, cells = [], lit = [];
-  // Стартовые поля: каждое решается в 1–2 нажатия
   var puzzles = [[4], [0], [1], [0, 8], [3, 4], [2, 6], [1, 7]];
   var last = -1;
   function neighbours(i) {

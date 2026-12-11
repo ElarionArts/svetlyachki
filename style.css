@@ -65,25 +65,27 @@ h1 { font-size: 52px; line-height: 1.05; margin: 22px 0 10px; color: var(--accen
 .tagline { font-size: 22px; color: #fff; margin: 0 0 10px; }
 .lead { color: var(--dim); margin: 0 0 28px; max-width: 520px; }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-/* шрифты и паддинги прежние; обе кнопки не сжимаются и не переносят текст,
-   содержимое по центру; одинаковый целочисленный бокс задаёт скрипт */
+/* обе сторовые кнопки идентичны: одно семейство, 700, 17px, межстрочный как в теле,
+   высота 56px — исходная толщина; одинаковый бокс подтверждает скрипт */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   flex: none; white-space: nowrap;
-  padding: 14px 22px; border-radius: 16px; text-decoration: none;
-  font-weight: 700; font-size: 17px; transition: transform .15s, box-shadow .15s;
+  padding: 14px 22px; min-height: 56px; border-radius: 16px; text-decoration: none;
+  font-family: inherit; font-weight: 700; font-size: 17px; line-height: 1.6;
+  letter-spacing: 0; font-synthesis: none; font-optical-sizing: none;
+  transition: transform .15s, box-shadow .15s;
 }
+.btn span { font: inherit; letter-spacing: inherit; }
 .buttons .btn { max-width: 100%; }
-/* без рамки: градиент не просвечивает по краям цветными полосами */
 .btn-main {
   border: 0;
   background: linear-gradient(135deg, var(--lamp-gold), var(--lamp-ember));
   color: #2b1d00; box-shadow: 0 6px 24px rgba(255, 138, 61, .25);
 }
 .btn-main:hover { color: #2b1d00; transform: translateY(-1px); box-shadow: 0 10px 30px rgba(255, 138, 61, .35); }
-/* нейтральная рамка и текст: кнопка-заглушка не спорит с ламповой основной */
-.btn-ghost { border: 1px solid var(--line); color: var(--dim); font-weight: 600; cursor: default; }
-.btn svg { width: 20px; height: 20px; flex: none; }
+.btn-main:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+/* одинаковый бокс иконки; знак Google Play в исходном размере */
+.btn svg { width: 20px; height: 20px; flex: none; display: block; }
 .meta { margin-top: 16px; color: var(--dim); font-size: 14px; }
 /* мини-игра: правая кромка по линии сетки секций, вертикаль — скриптом */
 .demo {
@@ -131,7 +133,6 @@ h2.title { font-size: 32px; margin: 0 0 8px; color: #fff; }
 .feature h3 { margin: 0 0 6px; font-size: 18px; color: #fff; }
 .feature p { margin: 0; color: var(--dim); font-size: 15px; }
 /* скриншоты */
-/* Сетка: 3 в ряд на компьютере, 2 на планшете и телефоне, 1 на очень узких экранах */
 .shots {
   display: grid; grid-template-columns: repeat(3, minmax(0, 270px));
   gap: 24px; justify-content: center;
@@ -150,7 +151,7 @@ h2.title { font-size: 32px; margin: 0 0 8px; color: #fff; }
   transition: transform .2s;
 }
 .shots button:hover img { transform: translateY(-3px); }
-/* Просмотр скриншота во весь экран */
+/* просмотр скриншота во весь экран */
 .viewer {
   position: fixed; inset: 0; z-index: 10; background: rgba(5, 8, 20, .92);
   display: flex; align-items: center; justify-content: center; padding: 24px;
@@ -190,10 +191,7 @@ footer .foot-links a { white-space: nowrap; }
 footer .copy a { text-decoration: none; }
 
 /* ===== НЕТ ФОТО (html.icon-missing) =====
-   Правила ограничены шапкой и первым экраном: нижний блок .cta не затрагивается.
-   1) бренд «Светлячки · ElarionArts» уходит к левому краю;
-   2) слот иконки и её подсветка убраны;
-   3) блок «крупное название + текст + кнопки» поднят и стоит по середине высоты демо. */
+   Правила ограничены шапкой и первым экраном: нижний блок .cta не затрагивается. */
 html.icon-missing header .wrap { padding-left: 0; }
 html.icon-missing .brand img { display: none; }
 html.icon-missing .hero-icon { display: none; }
@@ -215,10 +213,13 @@ html.icon-missing .hero .buttons { justify-content: flex-start; }
   .lang { margin-left: 0; }
   .shots { grid-template-columns: repeat(2, minmax(0, 260px)); gap: 16px; }
   footer .wrap { flex-direction: column; gap: 14px; }
-  /* нет фото и на мобильном: только первый экран влево, .cta остаётся по центру */
   html.icon-missing .hero > div:first-child { text-align: left; }
   html.icon-missing .hero .lead { margin-left: 0; margin-right: 0; }
   html.icon-missing .hero .buttons { justify-content: flex-start; }
+}
+@media (max-width: 400px) {
+  .btn { white-space: normal; }
+  .buttons { width: 100%; }
 }
 @media (max-width: 340px) {
   .shots { grid-template-columns: minmax(0, 280px); }

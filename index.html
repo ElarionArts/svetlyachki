@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Светлячки: головоломка — логическая игра для Android</title>
-<meta name="description" content="Светлячки — спокойная логическая игра для Android: зажгите всех светлячков. 150 уровней от 3×3 до 7×7, подсказки, игра без интернета. Скачайте в RuStore.">
+<meta name="description" content="Светлячки — спокойная логическая игра для Android: зажгите всех светлячков. 150 уровней от 3×3 до 7×7, подсказки, игра без интернета. Скачайте в Google Play и RuStore.">
 <meta property="og:title" content="Светлячки: головоломка">
 <meta property="og:description" content="Логическая игра: зажги всех светлячков! 150 уровней, подсказки и спокойная атмосфера.">
 <meta property="og:type" content="website">
@@ -19,16 +19,6 @@
 <body>
 
 <div class="sky" aria-hidden="true" id="sky"></div>
-
-<!--
-  ===== НАСТРОЙКИ =====
-  Ссылка на игру в RuStore — меняется в двух местах ниже (поиск по "rustore.ru/catalog").
-  Скриншоты: screenshots/ru/shot-1.png … shot-6.png (русские) и screenshots/en/shot-1.png … shot-6.png (английские).
-  Если английского скриншота нет, показывается русский; каких файлов нет совсем — те не показываются.
-  Иконка: icon-512.png в эту же папку — шапка, первый экран и favicon браузера.
-  Нет иконки (html.icon-missing): подсветки нет, слот убран, бренд «Светлячки · ElarionArts»
-  прижат к левому краю, а блок «название + текст + кнопки» поднят и центрирован по высоте демо.
--->
 
 <header>
   <div class="wrap">
@@ -65,15 +55,14 @@
       <p class="tagline" data-i18n="tagline">Зажгите всех светлячков</p>
       <p class="lead" data-i18n="lead">Спокойная логическая игра для Android. Нажатие переключает клетку и её соседей — звучит просто, но каждый ход меняет сразу несколько огоньков.</p>
       <div class="buttons">
+        <a class="btn btn-main" href="https://play.google.com/store/apps/details?id=ru.elarionarts.svetlyachki" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/></svg>
+          <span data-i18n="googlePlay">Скачать в Google Play</span>
+        </a>
         <a class="btn btn-main" href="https://www.rustore.ru/catalog/app/ru.elarionarts.svetlyachki" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12,16.5 6.5,11 7.9,9.6 11,12.7V3h2v9.7l3.1,-3.1 1.4,1.4zM5,19h14v2H5z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12,17.8 5.2,11 7.4,8.8 10.4,11.8V2.4h3.2v9.4l3,-3 2.2,2.2zM4,19h16v3H4z"/></svg>
           <span data-i18n="download">Скачать в RuStore</span>
         </a>
-        <!-- Когда игра выйдет в Google Play, заменить span на a со ссылкой на неё. -->
-        <span class="btn btn-ghost">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4,4l12,8-12,8V4z M16,8l4,4-4,4z"/></svg>
-          <span data-i18n="soonGP">Скоро в Google Play</span>
-        </span>
       </div>
       <p class="meta" data-i18n="meta">Бесплатно · Android 7.0 и новее · без регистрации</p>
     </div>
@@ -131,9 +120,9 @@
       <h2 class="title" data-i18n="shotsTitle">Скриншоты</h2>
       <p class="sub" data-i18n="shotsSub">Как выглядит игра на телефоне.</p>
       <div class="shots" id="shots">
-        <figure><button type="button" aria-label="Открыть скриншот: Игровое поле 5 на 5" data-i18n-aria="shotOpen1"><img src="screenshots/ru/shot-1.png" data-shot="1" alt="Игровое поле 5 на 5" loading="lazy" data-i18n-alt="shot1"></button></figure>
-        <figure><button type="button" aria-label="Открыть скриншот: Уровень пройден на три звезды" data-i18n-aria="shotOpen2"><img src="screenshots/ru/shot-2.png" data-shot="2" alt="Уровень пройден на три звезды" loading="lazy" data-i18n-alt="shot2"></button></figure>
-        <figure><button type="button" aria-label="Открыть скриншот: Подсказка на поле" data-i18n-aria="shotOpen3"><img src="screenshots/ru/shot-3.png" data-shot="3" alt="Подсказка на поле" loading="lazy" data-i18n-alt="shot3"></button></figure>
+        <figure><button type="button" aria-label="Открыть скриншот: Подсказка на поле" data-i18n-aria="shotOpen1"><img src="screenshots/ru/shot-1.png" data-shot="1" alt="Подсказка на поле" loading="lazy" data-i18n-alt="shot1"></button></figure>
+        <figure><button type="button" aria-label="Открыть скриншот: Игровое поле 5 на 5" data-i18n-aria="shotOpen2"><img src="screenshots/ru/shot-2.png" data-shot="2" alt="Игровое поле 5 на 5" loading="lazy" data-i18n-alt="shot2"></button></figure>
+        <figure><button type="button" aria-label="Открыть скриншот: Уровень пройден на три звезды" data-i18n-aria="shotOpen3"><img src="screenshots/ru/shot-3.png" data-shot="3" alt="Уровень пройден на три звезды" loading="lazy" data-i18n-alt="shot3"></button></figure>
         <figure><button type="button" aria-label="Открыть скриншот: Сложное поле 7 на 7" data-i18n-aria="shotOpen4"><img src="screenshots/ru/shot-4.png" data-shot="4" alt="Сложное поле 7 на 7" loading="lazy" data-i18n-alt="shot4"></button></figure>
         <figure><button type="button" aria-label="Открыть скриншот: Список уровней со звёздами" data-i18n-aria="shotOpen5"><img src="screenshots/ru/shot-5.png" data-shot="5" alt="Список уровней со звёздами" loading="lazy" data-i18n-alt="shot5"></button></figure>
         <figure><button type="button" aria-label="Открыть скриншот: Главное меню" data-i18n-aria="shotOpen6"><img src="screenshots/ru/shot-6.png" data-shot="6" alt="Главное меню" loading="lazy" data-i18n-alt="shot6"></button></figure>
@@ -160,14 +149,14 @@
         <h2 class="title" data-i18n="tagline">Зажгите всех светлячков</h2>
         <p class="sub" data-i18n="ctaSub">Бесплатная игра для Android.</p>
         <div class="buttons">
+          <a class="btn btn-main" href="https://play.google.com/store/apps/details?id=ru.elarionarts.svetlyachki" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/></svg>
+            <span data-i18n="googlePlay">Скачать в Google Play</span>
+          </a>
           <a class="btn btn-main" href="https://www.rustore.ru/catalog/app/ru.elarionarts.svetlyachki" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12,16.5 6.5,11 7.9,9.6 11,12.7V3h2v9.7l3.1,-3.1 1.4,1.4zM5,19h14v2H5z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12,17.8 5.2,11 7.4,8.8 10.4,11.8V2.4h3.2v9.4l3,-3 2.2,2.2zM4,19h16v3H4z"/></svg>
             <span data-i18n="download">Скачать в RuStore</span>
           </a>
-          <span class="btn btn-ghost">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4,4l12,8-12,8V4z M16,8l4,4-4,4z"/></svg>
-            <span data-i18n="soonGP">Скоро в Google Play</span>
-          </span>
         </div>
       </div>
     </div>
