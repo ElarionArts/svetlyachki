@@ -13,7 +13,7 @@ Tap a cell to switch it along with its neighbours above, below, left and right. 
 
 - **Website:** https://elarionarts.github.io/svetlyachki/
 - **RuStore:** https://www.rustore.ru/catalog/app/ru.elarionarts.svetlyachki
-- **Google Play:** coming soon
+- **Google Play:** https://play.google.com/store/apps/details?id=ru.elarionarts.svetlyachki
 - **Privacy policy:** https://elarionarts.github.io/svetlyachki/privacy-policy.html?lang=en
 - **Terms of use:** https://elarionarts.github.io/svetlyachki/terms.html?lang=en
 - **Contact:** elarionarts@gmail.com
@@ -39,7 +39,7 @@ This repository hosts the game's website on GitHub Pages: the landing page, scre
 
 - **Сайт:** https://elarionarts.github.io/svetlyachki/
 - **RuStore:** https://www.rustore.ru/catalog/app/ru.elarionarts.svetlyachki
-- **Google Play:** скоро
+- **Google Play:** https://play.google.com/store/apps/details?id=ru.elarionarts.svetlyachki
 - **Политика конфиденциальности:** https://elarionarts.github.io/svetlyachki/privacy-policy.html?lang=ru
 - **Условия использования:** https://elarionarts.github.io/svetlyachki/terms.html?lang=ru
 - **Связь:** elarionarts@gmail.com
